@@ -1,6 +1,7 @@
 package note
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -48,4 +49,27 @@ func Parse(path string) (Note, error) {
 func (n Note) Get(key string) (any, bool) {
 	val, ok := n.Frontmatter[key]
 	return val, ok
+}
+
+func ListNotes(vaultPath string) ([]Note, error) {
+	if _, err := os.Stat(vaultPath); err != nil {
+		return nil, err
+	}
+
+	pattern := filepath.Join(vaultPath, "*.md")
+	matches, err := filepath.Glob(pattern)
+	if err != nil {
+		return nil, err
+	}
+
+	var notes []Note
+	for _, match := range matches {
+		n, err := Parse(match)
+		if err != nil {
+			return nil, fmt.Errorf("parsing %s: %w", match, err)
+		}
+		notes = append(notes, n)
+	}
+
+	return notes, nil
 }

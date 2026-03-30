@@ -103,3 +103,32 @@ func TestGet_MissingKey(t *testing.T) {
 		t.Error("expected key to not exist")
 	}
 }
+
+func TestListNotes(t *testing.T) {
+	notes, err := ListNotes("../../testdata")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(notes) != 3 {
+		t.Fatalf("expected 3 notes, got %d", len(notes))
+	}
+
+	titles := make(map[string]bool)
+	for _, n := range notes {
+		titles[n.Title] = true
+	}
+
+	for _, expected := range []string{"valid", "no-frontmatter", "empty"} {
+		if !titles[expected] {
+			t.Errorf("expected note %q in list", expected)
+		}
+	}
+}
+
+func TestListNotes_InvalidPath(t *testing.T) {
+	_, err := ListNotes("/nonexistent/path")
+	if err == nil {
+		t.Error("expected error for invalid path")
+	}
+}
