@@ -27,7 +27,7 @@ func Parse(path string) (Note, error) {
 	frontmatter := make(map[string]any)
 	body := content
 
-	if strings.HasPrefix(content, "---\n") {
+	if hasFrontmatter(content) {
 		end := strings.Index(content[4:], "\n---\n")
 		if end != -1 {
 			yamlStr := content[4 : 4+end]
@@ -72,4 +72,8 @@ func ListNotes(vaultPath string) ([]Note, error) {
 	}
 
 	return notes, nil
+}
+
+func hasFrontmatter(content string) bool {
+	return strings.HasPrefix(content, "---\n")
 }
