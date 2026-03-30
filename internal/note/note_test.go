@@ -110,8 +110,8 @@ func TestListNotes(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if len(notes) != 3 {
-		t.Fatalf("expected 3 notes, got %d", len(notes))
+	if len(notes) != 5 {
+		t.Fatalf("expected 5 notes, got %d", len(notes))
 	}
 
 	titles := make(map[string]bool)
@@ -119,10 +119,48 @@ func TestListNotes(t *testing.T) {
 		titles[n.Title] = true
 	}
 
-	for _, expected := range []string{"valid", "no-frontmatter", "empty"} {
+	for _, expected := range []string{"valid", "no-frontmatter", "empty", "frontmatter-no-trailing-newline", "crlf"} {
 		if !titles[expected] {
 			t.Errorf("expected note %q in list", expected)
 		}
+	}
+}
+
+func TestParse_FrontmatterNoTrailingNewline(t *testing.T) {
+	n, err := Parse("../../testdata/frontmatter-no-trailing-newline.md")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	val, ok := n.Frontmatter["title"]
+	if !ok {
+		t.Fatal("expected title in frontmatter")
+	}
+	if val != "no trailing newline" {
+		t.Errorf("expected %q, got %q", "no trailing newline", val)
+	}
+
+	if n.Body != "" {
+		t.Errorf("expected empty body, got %q", n.Body)
+	}
+}
+
+func TestParse_CRLF(t *testing.T) {
+	n, err := Parse("../../testdata/crlf.md")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	val, ok := n.Frontmatter["title"]
+	if !ok {
+		t.Fatal("expected title in frontmatter")
+	}
+	if val != "crlf test" {
+		t.Errorf("expected %q, got %q", "crlf test", val)
+	}
+
+	if n.Body == "" {
+		t.Error("expected non-empty body")
 	}
 }
 

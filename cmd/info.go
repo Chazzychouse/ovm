@@ -33,7 +33,7 @@ var infoCmd = &cobra.Command{
 			fmt.Println(styles.Bold.Render("Frontmatter"))
 			fmt.Println(styles.Subtle.Render(strings.Repeat("─", 40)))
 			for key, val := range n.Frontmatter {
-				valStr := formatValue(val)
+				valStr := note.FormatValue(val)
 				fmt.Printf("  %s: %s\n", styles.Bold.Render(key), valStr)
 			}
 			fmt.Println()
@@ -56,19 +56,6 @@ var infoCmd = &cobra.Command{
 
 		return nil
 	},
-}
-
-func formatValue(val any) string {
-	switch v := val.(type) {
-	case []any:
-		parts := make([]string, len(v))
-		for i, item := range v {
-			parts[i] = fmt.Sprint(item)
-		}
-		return strings.Join(parts, ", ")
-	default:
-		return fmt.Sprint(v)
-	}
 }
 
 func init() {

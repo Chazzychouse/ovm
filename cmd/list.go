@@ -28,39 +28,26 @@ var listCmd = &cobra.Command{
 		fmt.Println(styles.Subtle.Render(strings.Repeat("─", 90)))
 
 		for _, n := range notes {
-			name := n.Title
-			tags := formatList(n.Frontmatter["tags"])
-			aliases := formatList(n.Frontmatter["aliases"])
+			name := fmt.Sprintf("%-30s", n.Title)
+			tags := note.FormatValue(n.Frontmatter["tags"])
+			aliases := note.FormatValue(n.Frontmatter["aliases"])
 
 			if tags == "" {
-				tags = styles.Subtle.Render("—")
+				tags = styles.Subtle.Render(fmt.Sprintf("%-30s", "—"))
+			} else {
+				tags = fmt.Sprintf("%-30s", tags)
 			}
 			if aliases == "" {
-				aliases = styles.Subtle.Render("—")
+				aliases = styles.Subtle.Render(fmt.Sprintf("%-30s", "—"))
+			} else {
+				aliases = fmt.Sprintf("%-30s", aliases)
 			}
 
-			fmt.Printf("%-30s %-30s %-30s\n", name, tags, aliases)
+			fmt.Printf("%s %s %s\n", name, tags, aliases)
 		}
 
 		return nil
 	},
-}
-
-func formatList(val any) string {
-	if val == nil {
-		return ""
-	}
-
-	switch v := val.(type) {
-	case []any:
-		parts := make([]string, len(v))
-		for i, item := range v {
-			parts[i] = fmt.Sprint(item)
-		}
-		return strings.Join(parts, ", ")
-	default:
-		return fmt.Sprint(v)
-	}
 }
 
 func init() {

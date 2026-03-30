@@ -23,18 +23,28 @@ func Parse(path string) (Note, error) {
 	}
 
 	title := strings.TrimSuffix(filepath.Base(path), ".md")
-	content := string(data)
+	content := strings.ReplaceAll(string(data), "\r\n", "\n")
 	frontmatter := make(map[string]any)
 	body := content
 
-	if hasFrontmatter(content) {
-		end := strings.Index(content[4:], "\n---\n")
+	if strings.HasPrefix(content, "---\n") {
+		rest := content[4:]
+		end := strings.Index(rest, "\n---\n")
 		if end != -1 {
-			yamlStr := content[4 : 4+end]
+			yamlStr := rest[:end]
 			if err := yaml.Unmarshal([]byte(yamlStr), &frontmatter); err != nil {
 				return Note{}, err
 			}
-			body = content[4+end+5:]
+			body = rest[end+5:]
+		} else if strings.HasSuffix(rest, "\n---") || rest == "---" {
+			yamlStr := strings.TrimSuffix(rest, "\n---")
+			yamlStr = strings.TrimSuffix(yamlStr, "---")
+			if yamlStr != "" {
+				if err := yaml.Unmarshal([]byte(yamlStr), &frontmatter); err != nil {
+					return Note{}, err
+				}
+			}
+			body = ""
 		}
 	}
 
@@ -49,6 +59,22 @@ func Parse(path string) (Note, error) {
 func (n Note) Get(key string) (any, bool) {
 	val, ok := n.Frontmatter[key]
 	return val, ok
+}
+
+func FormatValue(val any) string {
+	if val == nil {
+		return ""
+	}
+	switch v := val.(type) {
+	case []any:
+		parts := make([]string, len(v))
+		for i, item := range v {
+			parts[i] = fmt.Sprint(item)
+		}
+		return strings.Join(parts, ", ")
+	default:
+		return fmt.Sprint(v)
+	}
 }
 
 func ListNotes(vaultPath string) ([]Note, error) {
@@ -72,8 +98,4 @@ func ListNotes(vaultPath string) ([]Note, error) {
 	}
 
 	return notes, nil
-}
-
-func hasFrontmatter(content string) bool {
-	return strings.HasPrefix(content, "---\n")
 }
