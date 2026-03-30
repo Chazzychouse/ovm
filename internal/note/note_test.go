@@ -72,3 +72,34 @@ func TestParse_EmptyFile(t *testing.T) {
 		t.Errorf("expected empty body, got %q", n.Body)
 	}
 }
+
+func TestGet_ExistingKey(t *testing.T) {
+	n, err := Parse("../../testdata/valid.md")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	val, ok := n.Get("tags")
+	if !ok {
+		t.Fatal("expected key to exist")
+	}
+	tagList, ok := val.([]any)
+	if !ok {
+		t.Fatalf("expected []any, got %T", val)
+	}
+	if len(tagList) != 1 {
+		t.Errorf("expected 1 tag, got %d", len(tagList))
+	}
+}
+
+func TestGet_MissingKey(t *testing.T) {
+	n, err := Parse("../../testdata/valid.md")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	_, ok := n.Get("nonexistent")
+	if ok {
+		t.Error("expected key to not exist")
+	}
+}

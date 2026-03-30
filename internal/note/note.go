@@ -44,3 +44,8 @@ func Parse(path string) (Note, error) {
 		Body:        body,
 	}, nil
 }
+
+func (n Note) Get(key string) (any, bool) {
+	val, ok := n.Frontmatter[key]
+	return val, ok
+}
