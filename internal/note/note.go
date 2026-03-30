@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	"github.com/adrg/frontmatter"
 )
 
 type Note struct {
@@ -24,35 +24,18 @@ func Parse(path string) (Note, error) {
 
 	title := strings.TrimSuffix(filepath.Base(path), ".md")
 	content := strings.ReplaceAll(string(data), "\r\n", "\n")
-	frontmatter := make(map[string]any)
-	body := content
 
-	if strings.HasPrefix(content, "---\n") {
-		rest := content[4:]
-		end := strings.Index(rest, "\n---\n")
-		if end != -1 {
-			yamlStr := rest[:end]
-			if err := yaml.Unmarshal([]byte(yamlStr), &frontmatter); err != nil {
-				return Note{}, err
-			}
-			body = rest[end+5:]
-		} else if strings.HasSuffix(rest, "\n---") || rest == "---" {
-			yamlStr := strings.TrimSuffix(rest, "\n---")
-			yamlStr = strings.TrimSuffix(yamlStr, "---")
-			if yamlStr != "" {
-				if err := yaml.Unmarshal([]byte(yamlStr), &frontmatter); err != nil {
-					return Note{}, err
-				}
-			}
-			body = ""
-		}
+	fm := make(map[string]any)
+	body, err := frontmatter.Parse(strings.NewReader(content), &fm)
+	if err != nil {
+		return Note{}, err
 	}
 
 	return Note{
 		FilePath:    path,
 		Title:       title,
-		Frontmatter: frontmatter,
-		Body:        body,
+		Frontmatter: fm,
+		Body:        string(body),
 	}, nil
 }
 
