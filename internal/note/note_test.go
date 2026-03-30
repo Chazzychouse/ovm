@@ -1,0 +1,74 @@
+package note
+
+import (
+	"testing"
+)
+
+func TestParse_ValidFrontmatter(t *testing.T) {
+	n, err := Parse("../../testdata/valid.md")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if n.Title != "valid" {
+		t.Errorf("expected title %q, got %q", "valid", n.Title)
+	}
+
+	tags, ok := n.Frontmatter["tags"]
+	if !ok {
+		t.Fatal("expected tags in frontmatter")
+	}
+	tagList, ok := tags.([]any)
+	if !ok {
+		t.Fatalf("expected tags to be []any, got %T", tags)
+	}
+	if len(tagList) != 1 || tagList[0] != "billy/badass" {
+		t.Errorf("unexpected tags: %v", tagList)
+	}
+
+	aliases, ok := n.Frontmatter["aliases"]
+	if !ok {
+		t.Fatal("expected aliases in frontmatter")
+	}
+	aliasList, ok := aliases.([]any)
+	if !ok {
+		t.Fatalf("expected aliases to be []any, got %T", aliases)
+	}
+	if len(aliasList) != 1 || aliasList[0] != "hello-world" {
+		t.Errorf("unexpected aliases: %v", aliasList)
+	}
+
+	if n.Body == "" {
+		t.Error("expected non-empty body")
+	}
+}
+
+func TestParse_NoFrontmatter(t *testing.T) {
+	n, err := Parse("../../testdata/no-frontmatter.md")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(n.Frontmatter) != 0 {
+		t.Errorf("expected empty frontmatter, got %v", n.Frontmatter)
+	}
+
+	if n.Body == "" {
+		t.Error("expected non-empty body")
+	}
+}
+
+func TestParse_EmptyFile(t *testing.T) {
+	n, err := Parse("../../testdata/empty.md")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(n.Frontmatter) != 0 {
+		t.Errorf("expected empty frontmatter, got %v", n.Frontmatter)
+	}
+
+	if n.Body != "" {
+		t.Errorf("expected empty body, got %q", n.Body)
+	}
+}

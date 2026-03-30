@@ -1,0 +1,46 @@
+package note
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+)
+
+type Note struct {
+	FilePath    string
+	Title       string
+	Frontmatter map[string]any
+	Body        string
+}
+
+func Parse(path string) (Note, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return Note{}, err
+	}
+
+	title := strings.TrimSuffix(filepath.Base(path), ".md")
+	content := string(data)
+	frontmatter := make(map[string]any)
+	body := content
+
+	if strings.HasPrefix(content, "---\n") {
+		end := strings.Index(content[4:], "\n---\n")
+		if end != -1 {
+			yamlStr := content[4 : 4+end]
+			if err := yaml.Unmarshal([]byte(yamlStr), &frontmatter); err != nil {
+				return Note{}, err
+			}
+			body = content[4+end+5:]
+		}
+	}
+
+	return Note{
+		FilePath:    path,
+		Title:       title,
+		Frontmatter: frontmatter,
+		Body:        body,
+	}, nil
+}
